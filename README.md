@@ -58,9 +58,17 @@ manifest.webmanifest  Manifest de la PWA
 
 Z1 ≥ +20 · Z2 +10 a +17 · Z3 +4 a +9 · Z4 −3 a +2 · Z5 ≤ −8. Se editan en `ZONE_DEFS` (`js/plan.js`).
 
-## App de iOS: enviar sesiones al Apple Watch
+## App de iOS (nativa)
 
-En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit) que convierte la sesión en un entreno personalizado de natación en piscina y lo programa en la app Entreno del Apple Watch. La web app sigue siendo donde se registra todo; la app de iOS solo hace de puente con el reloj.
+En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit). Empezó como puente para mandar las sesiones al Apple Watch y está pasando a ser la app completa, para dejar de depender de la web. Se hace por fases; mientras tanto la web sigue funcionando igual.
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Hoy (cuenta atrás, semana 2+1, serie larga prevista, zonas), Sesiones (pegar del coach, lista, detalle con «Cómo se hace»), modo piscina, Apple Watch, Guía de ejercicios, Ajustes (tests CSS, fechas, importar copia de la web, exportar) | Hecha |
+| 2 | Registrar (tiempos, brazadas, RPE, hombro…), rellenarlo con el entreno del reloj desde Salud, Progreso (gráficos), Calendario | Pendiente |
+| 3 | Crear y editar sesiones, plantillas y Stamina, resumen para el coach, formato para el coach | Pendiente |
+
+**Pasar los datos de la web a la app:** en la web, Ajustes → Exportar todo, guarda el fichero en Archivos; en la app, Ajustes → Importar copia de seguridad. La copia de la app (Exportar todo) tiene el mismo formato y se puede abrir en la web.
 
 **Requisitos:** Xcode 16 o posterior, iPhone con iOS 18 o posterior y Apple Watch con watchOS 11 o posterior, cuenta de desarrollador.
 
@@ -96,11 +104,15 @@ Las dos pausas se activan o desactivan por separado en los Ajustes de la app. El
 ### Estructura
 
 ```
-ios/Natacion703/Models.swift            Sesión, bloque y serie (decodificación flexible del JSON)
-ios/Natacion703/SessionStore.swift      Sesiones guardadas e importación (enlace natacion703:// o texto)
+ios/Natacion703/Models.swift            Estado, sesión, bloque, serie, resultado (mismo JSON que la web)
+ios/Natacion703/Plan.swift              Fechas, tiempos, CSS y zonas, semanas 2+1, serie larga, métricas
+ios/Natacion703/Guia.swift              Guía de ejercicios y detección del ejercicio de cada serie
+ios/Natacion703/Store.swift             Datos de la app (estado.json), importar y exportar
 ios/Natacion703/WorkoutBuilder.swift    Sesión → CustomWorkout de WorkoutKit
 ios/Natacion703/WatchService.swift      Permiso y programación con WorkoutScheduler
-ios/Natacion703/*View.swift             Pantallas
+ios/Natacion703/*View.swift             Pantallas (Hoy, Sesiones, Sesión, Piscina, Guía, Ajustes)
+ios/Natacion703/Datos/                  guia.json e inicial.json, generados desde la web
+ios/scripts/generar-datos.mjs           Regenera Datos/ si cambia la guía en la web
 ios/Config/                             Bundle id, versión, Info.plist (esquema natacion703)
 ```
 
