@@ -191,6 +191,59 @@ function resultSummary(s) {
   return lines.join('\n');
 }
 
+// ---------- Envío al Apple Watch (app nativa) ----------
+
+/** Sesión mínima para la app nativa (iOS corta las URL de más de 2047 caracteres). */
+function watchPayload(s) {
+  const zones = currentZones(s.fecha);
+  const out = {
+    id: s.id,
+    fecha: s.fecha,
+    titulo: s.titulo,
+    tipo_sesion: s.tipo_sesion,
+    distancia_total_m: s.distancia_total_m,
+    duracion_estimada_min: s.duracion_estimada_min || undefined,
+    material: s.material,
+    bloques: s.bloques.map((b) => ({
+      nombre: b.nombre,
+      series: b.series.map((x) => {
+        const o = { reps: x.reps, distancia_m: x.distancia_m, descripcion: x.descripcion };
+        if (x.descanso_s) o.descanso_s = x.descanso_s;
+        let ritmo = x.ritmo_objetivo_100m;
+        if (!ritmo?.length && (x.registrar_tiempos || x.distancia_m >= 200)) {
+          const p = seriesPace(x, zones);
+          if (p && p.fast != null && p.slow != null) ritmo = [fmtTime(p.fast), fmtTime(p.slow)];
+        }
+        if (ritmo?.length) o.ritmo_objetivo_100m = ritmo;
+        return o;
+      }),
+    })),
+  };
+  return out;
+}
+
+function base64url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+const MAX_URL = 2000;
+
+/** Enlace que abre la app nativa con la sesión: comprimido si se puede; si no cabe, por portapapeles. */
+export async function watchURL(s) {
+  const json = JSON.stringify(watchPayload(s));
+  let url;
+  if (typeof CompressionStream !== 'undefined') {
+    const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    url = `natacion703://importar?z=${base64url(bytes)}`;
+  } else {
+    url = `natacion703://importar?d=${base64url(new TextEncoder().encode(json))}`;
+  }
+  return url.length <= MAX_URL ? url : 'natacion703://importar?portapapeles=1';
+}
+
 // ---------- Vistas ----------
 
 function viewHoy() {
@@ -263,6 +316,7 @@ function viewSesion(id) {
   <div class="btn-row">
     <a class="btn primary" href="#/piscina/${s.id}">Modo piscina</a>
     <a class="btn" href="#/registrar/${s.id}">${isDone(s) ? 'Editar registro' : 'Registrar'}</a>
+    <button class="btn" data-action="send-watch" data-id="${s.id}">⌚ Enviar al reloj</button>
   </div>
   <p class="muted small" style="margin:10px 2px 0">Toca «📖 Cómo se hace» en cada serie para ver la explicación paso a paso. ¿Dudas con los términos? <a href="#/guia">Cómo leer una sesión</a></p>
   ${s.notas_coach ? `<div class="card"><div class="muted small">Notas del coach</div>${esc(s.notas_coach)}</div>` : ''}
@@ -1139,6 +1193,13 @@ const actions = {
   'copy-summary': async (el) => {
     await copyText(resultSummary(findSession(el.dataset.id)));
     toast('Resumen copiado: pégaselo al coach');
+  },
+  'send-watch': async (el) => {
+    const s = findSession(el.dataset.id);
+    // Copia también el JSON: si la app no se abre, se puede pegar dentro de ella.
+    await copyText(JSON.stringify(watchPayload(s)));
+    location.href = await watchURL(s);
+    toast('Abriendo la app Natación 70.3… Si no se abre, ábrela y pulsa Pegar');
   },
   'copy-json': async (el) => {
     await copyText(JSON.stringify(store.exportSession(findSession(el.dataset.id)), null, 2));

@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión (en la piscina).
 // Estrategia: responde desde caché y actualiza en segundo plano. Sube VERSION al publicar cambios.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `natacion-${VERSION}`;
 const ASSETS = [
   './',

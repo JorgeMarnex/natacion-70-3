@@ -86,6 +86,7 @@ Reglas: "zona" es Z1–Z5 o un rango "Z2-Z4". "ritmo_objetivo_100m" (opcional) f
 - **explicacion** de cada serie: dentro de «📖 Cómo se hace», primero las indicaciones del coach y después la ficha del ejercicio de la guía (por `ejercicio` o detectado por el texto de la descripción).
 - La primera de las **claves** se muestra siempre a la vista (💡), también en el modo piscina.
 - `resultado` no hace falta que lo mande el coach: lo rellena la app al registrar.
+- **Apple Watch** (app de iOS): cada serie se convierte en un intervalo con `distancia_m`, `reps` y `descanso_s`, y el nombre del paso lleva el ritmo (`ritmo_objetivo_100m` o el calculado por la zona) y la `descripcion`. Por eso conviene que la descripción sea corta y empiece por lo importante: el reloj muestra unos 60 caracteres. Los bloques que se llamen «Calentamiento» y «Vuelta a la calma» con una sola serie van al calentamiento y enfriamiento del reloj.
 
 ## Devolver los resultados al coach
 

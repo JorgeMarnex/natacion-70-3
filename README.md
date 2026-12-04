@@ -58,6 +58,49 @@ manifest.webmanifest  Manifest de la PWA
 
 Z1 ≥ +20 · Z2 +10 a +17 · Z3 +4 a +9 · Z4 −3 a +2 · Z5 ≤ −8. Se editan en `ZONE_DEFS` (`js/plan.js`).
 
-## Idea futura
+## App de iOS: enviar sesiones al Apple Watch
 
-Pasar a app nativa con WorkoutKit (watchOS 11+) para enviar la sesión del día al Apple Watch como entreno personalizado de natación en piscina. El campo `apple_watch` del JSON ya guarda los pasos.
+En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit) que convierte la sesión en un entreno personalizado de natación en piscina y lo programa en la app Entreno del Apple Watch. La web app sigue siendo donde se registra todo; la app de iOS solo hace de puente con el reloj.
+
+**Requisitos:** Xcode 16 o posterior, iPhone con iOS 18 o posterior y Apple Watch con watchOS 11 o posterior, cuenta de desarrollador.
+
+### Instalarla en el iPhone
+
+1. Copia `ios/Config/Local.xcconfig.example` como `ios/Config/Local.xcconfig` y pon tu Team ID (Xcode → Settings → Accounts). Este fichero no se sube a git.
+2. Abre `ios/Natacion703.xcodeproj` en Xcode.
+3. Conecta el iPhone (con el modo desarrollador activado: Ajustes → Privacidad y seguridad → Modo de desarrollador), elígelo arriba como destino y pulsa ▶︎.
+4. La primera vez que programes un entreno, iOS pide permiso: acéptalo.
+
+Con la cuenta de pago la app firmada dura un año; para tenerla siempre al día sin el cable, súbela a TestFlight (Product → Archive → Distribute App).
+
+### Uso
+
+1. En la web app (en el iPhone), abre la sesión y pulsa **⌚ Enviar al reloj**. Se abre la app con la sesión. Si no se abre, la sesión queda copiada: abre la app y pulsa Pegar. También vale pegar directamente el JSON que manda el coach.
+2. Elige día y hora y pulsa **Programar en el Apple Watch**. O pulsa **Guardar en mis entrenos del reloj** para tenerla en los entrenos personalizados y usarla cuando quieras.
+3. En la piscina: en el reloj abre **Entreno**. Verás la sesión programada arriba. Tócala para empezar. Las series se pasan solas al completar la distancia y el descanso se cuenta solo.
+
+### Cómo se traduce la sesión
+
+| Sesión | En el reloj |
+|---|---|
+| Bloque «Calentamiento» con una serie | Calentamiento por distancia |
+| Cada serie `reps × distancia` con `descanso_s` | Bloque de intervalos: trabajo por distancia + recuperación por tiempo, repetido `reps` veces |
+| Cambio de bloque | Pausa abierta: el reloj espera a que toques la pantalla para seguir (se desactiva en Ajustes) |
+| Bloque «Vuelta a la calma» con una serie | Enfriamiento por distancia |
+
+El nombre de cada paso lleva el ritmo objetivo (`2:18-2:22/100 · 3x300 pull con palas`). WorkoutKit no permite alertas de ritmo en natación, así que el reloj no avisa si vas rápido o lento: el ritmo se lee en la pantalla del paso.
+
+**Pendiente de comprobar en el reloj:** las pausas abiertas entre bloques. Si el reloj rechaza el entreno, la app lo avisa: desactiva «Pausa abierta entre bloques» en Ajustes y vuelve a programarlo. El simulador de iOS no puede programar entrenos (no tiene reloj emparejado): solo se prueba en el iPhone.
+
+### Estructura
+
+```
+ios/Natacion703/Models.swift            Sesión, bloque y serie (decodificación flexible del JSON)
+ios/Natacion703/SessionStore.swift      Sesiones guardadas e importación (enlace natacion703:// o texto)
+ios/Natacion703/WorkoutBuilder.swift    Sesión → CustomWorkout de WorkoutKit
+ios/Natacion703/WatchService.swift      Permiso y programación con WorkoutScheduler
+ios/Natacion703/*View.swift             Pantallas
+ios/Config/                             Bundle id, versión, Info.plist (esquema natacion703)
+```
+
+El enlace de la web es `natacion703://importar?z=…`: el JSON de la sesión comprimido (deflate) en base64url. Si aun así supera el límite de longitud de URL de iOS, la web usa `?portapapeles=1` y la app lee la sesión del portapapeles.
