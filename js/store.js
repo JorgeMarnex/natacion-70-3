@@ -39,29 +39,33 @@ const SEED_SESSION = {
   duracion_estimada_min: 52,
   piscina_m: 25,
   material: ['aletas', 'snorkel', 'pull-tabla', 'palas'],
+  notas_coach: 'Primera sesión de resistencia del plan. Lo importante es que los tres 300 salgan iguales, dentro del rango 6:55-7:05. Si las palas molestan al hombro, quítalas.',
   bloques: [
-    { nombre: 'Calentamiento', series: [{ reps: 1, distancia_m: 300, descripcion: 'Suave, estilo libre a elección', descanso_s: 0, material: [], zona: 'Z1', rpe: '3' }] },
+    { nombre: 'Calentamiento', objetivo: 'Entrar en calor poco a poco y soltar hombros antes de trabajar.', series: [{ reps: 1, distancia_m: 300, descripcion: 'Suave, estilo libre a elección', descanso_s: 0, material: [], zona: 'Z1', rpe: '3' }] },
     {
       nombre: 'Técnica',
+      objetivo: 'Trabajar la posición de lado, la brazada larga y la eficiencia (brazadas por largo).',
       series: [
         { reps: 2, distancia_m: 50, descripcion: 'Patada lateral 25 dcha + 25 izda', descanso_s: 15, material: ['aletas'], zona: 'Z1', rpe: '3-4' },
         { reps: 2, distancia_m: 50, descripcion: 'Catch-up 25 ejercicio + 25 nado', descanso_s: 15, material: ['snorkel'], zona: 'Z1', rpe: '3-4' },
         { reps: 2, distancia_m: 50, descripcion: 'Nado contando brazadas (menos en el 2º 25)', descanso_s: 15, material: [], zona: 'Z2', rpe: '3-4' },
       ],
     },
-    { nombre: 'Activación', series: [{ reps: 2, distancia_m: 50, descripcion: 'Progresivos suave → fuerte', descanso_s: 15, material: [], zona: 'Z2-Z4', rpe: '4→7' }] },
+    { nombre: 'Activación', objetivo: 'Despertar el cuerpo subiendo la intensidad antes de la serie principal.', series: [{ reps: 2, distancia_m: 50, descripcion: 'Progresivos suave → fuerte', descanso_s: 15, material: [], zona: 'Z2-Z4', rpe: '4→7' }] },
     {
       nombre: 'Principal',
+      objetivo: 'Resistencia: nadar seguido a ritmo constante. Es la clave para los 1,9 km de Cascais.',
       series: [{ reps: 3, distancia_m: 300, descripcion: 'Ritmo constante; respirar cada 3 en el 2º', descanso_s: 30, material: [], zona: 'Z2', ritmo_objetivo_100m: ['2:18', '2:22'], rpe: '5-6', registrar_tiempos: true }],
     },
     {
       nombre: 'Pull',
+      objetivo: 'Fuerza de brazos y practicar el avistamiento que usarás en el mar.',
       series: [
         { reps: 2, distancia_m: 50, descripcion: 'Pull con avistamiento cada 6-8 brazadas en los últimos 25', descanso_s: 15, material: ['pull-tabla'], zona: 'Z2' },
         { reps: 2, distancia_m: 50, descripcion: 'Pull + palas con avistamiento cada 6-8 brazadas en los últimos 25', descanso_s: 15, material: ['pull-tabla', 'palas'], zona: 'Z2' },
       ],
     },
-    { nombre: 'Vuelta a la calma', series: [{ reps: 1, distancia_m: 200, descripcion: '100 libre suave + 100 alternando 25 espalda / 25 libre', descanso_s: 0, material: [], zona: 'Z1', rpe: '2-3' }] },
+    { nombre: 'Vuelta a la calma', objetivo: 'Bajar pulsaciones y soltar.', series: [{ reps: 1, distancia_m: 200, descripcion: '100 libre suave + 100 alternando 25 espalda / 25 libre', descanso_s: 0, material: [], zona: 'Z1', rpe: '2-3' }] },
   ],
   apple_watch: [
     'Calentamiento 300 m',
@@ -184,7 +188,7 @@ export function normalizeSession(raw = {}) {
     piscina_m: Number(raw.piscina_m) || 25,
     material: toArr(raw.material),
     notas_coach: raw.notas_coach || '',
-    bloques: toArr(raw.bloques).map((b) => ({ nombre: b.nombre || 'Bloque', series: toArr(b.series).map(normalizeSerie) })),
+    bloques: toArr(raw.bloques).map((b) => ({ nombre: b.nombre || 'Bloque', objetivo: b.objetivo || '', series: toArr(b.series).map(normalizeSerie) })),
     apple_watch: toArr(raw.apple_watch),
   };
   if (!s.distancia_total_m) {

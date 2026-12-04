@@ -235,3 +235,31 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabs a.on { background: var(--card-2); color: var(--text); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 pre.code { white-space: pre-wrap; word-break: break-word; background: var(--card-2); border-radius: 10px; padding: 12px; font-size: 12px; max-height: 320px; overflow: auto; }
+
+/* ---------- Explicaciones de ejercicios ---------- */
+.block-goal { color: var(--text-2); margin: -2px 2px 8px; font-size: .95rem; }
+.cue { margin-top: 10px; font-size: 1rem; color: var(--text); }
+details.howto { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.howto summary { cursor: pointer; font-weight: 600; color: var(--accent); list-style: none; padding: 4px 0; }
+details.howto summary::-webkit-details-marker { display: none; }
+details.howto[open] summary { margin-bottom: 6px; }
+.drill { background: var(--card-2); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+.drill.coach { border-left: 4px solid var(--accent); }
+.drill-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+.drill p, .drill-page p { margin: 6px 0; }
+.h-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-2); margin: 12px 0 4px; }
+ol.steps { margin: 4px 0; padding-left: 1.4rem; }
+ol.steps li { margin: 7px 0; padding-left: 2px; }
+ul.errs { margin: 4px 0; padding-left: 1.1rem; }
+ul.errs li { margin: 7px 0; }
+ul.errs span { color: var(--text-2); }
+.chip.key { background: rgba(51,140,237,.18); white-space: normal; }
+.pool-cue { font-size: clamp(1.2rem, 5.2vw, 1.6rem); color: var(--warning); font-weight: 600; }
+.pool-how { min-height: 56px; font-size: 1.2rem; background: #1c1c1c; }
+.pool-overlay { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; padding: calc(12px + var(--safe-t)) 16px calc(14px + var(--safe-b)); }
+.pool-overlay[hidden] { display: none; }
+.pool-overlay-inner { flex: 1; overflow: auto; font-size: 1.2rem; line-height: 1.45; padding-bottom: 12px; }
+.pool-overlay .drill { background: #141414; }
+.pool-overlay .drill-name { font-size: 1.35rem; }
+.pool-overlay .h-label { font-size: .85rem; }
+.pool-close { min-height: 64px; font-size: 1.25rem; }

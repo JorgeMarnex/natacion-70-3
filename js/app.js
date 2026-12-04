@@ -9,6 +9,7 @@ import {
   PROGRESION, pasoLabel, plannedLongSeries, timedSeries, mainSet, mainPace, sessionDistance, isDone,
 } from './plan.js';
 import { lineChart, barChart } from './charts.js';
+import { EJERCICIOS, byId, drillsForSerie, coachExplanation, GLOSARIO, RPE_ESCALA, ZONA_SENSACION } from './drills.js';
 
 const app = document.getElementById('app');
 const S = () => store.getState();
@@ -82,7 +83,44 @@ function sessionCard(s, { today = false } = {}) {
   </div>`;
 }
 
-function serieHtml(serie, zones, { timed = false } = {}) {
+/** Explicación completa de cómo hacer una serie: la del coach y la de la guía. */
+function howtoHtml(serie, bloque, { big = false } = {}) {
+  const coach = coachExplanation(serie);
+  const drills = drillsForSerie(serie, bloque);
+  if (!coach && !drills.length) return '';
+  const list = (items, tag = 'ol') => (items.length ? `<${tag} class="steps">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '');
+  const errs = (items) =>
+    items.length ? `<div class="h-label">Errores típicos</div><ul class="errs">${items.map(([e, c]) => `<li><b>${esc(e)}</b>${c ? `<br><span>→ ${esc(c)}</span>` : ''}</li>`).join('')}</ul>` : '';
+  const claves = (items) => (items.length ? `<div class="h-label">Claves</div><div class="chips">${items.map((c) => `<span class="chip key">${esc(c)}</span>`).join('')}</div>` : '');
+  let html = '';
+  if (coach) {
+    html += `<div class="drill coach"><div class="drill-name">Indicaciones del coach</div>
+      ${coach.objetivo ? `<p><b>Para qué:</b> ${esc(coach.objetivo)}</p>` : ''}
+      ${coach.como_se_hace.length ? `<div class="h-label">Cómo se hace</div>${list(coach.como_se_hace)}` : ''}
+      ${claves(coach.claves)}${errs(coach.errores)}
+      ${coach.notas ? `<p class="muted">${esc(coach.notas)}</p>` : ''}</div>`;
+  }
+  for (const d of drills) {
+    html += `<div class="drill"><div class="drill-name">${esc(d.nombre)}</div>
+      <p><b>Para qué:</b> ${esc(d.para_que)}</p>
+      <div class="h-label">Cómo se hace</div>${list(d.como_se_hace)}
+      ${claves(d.claves)}${errs(d.errores)}
+      ${d.extra ? `<p class="muted">${esc(d.extra)}</p>` : ''}
+      ${d.seguridad ? `<div class="notice">⚠️ ${esc(d.seguridad)}</div>` : ''}
+      ${big ? '' : `<a class="small" href="#/guia/${d.id}">Abrir en la guía ›</a>`}</div>`;
+  }
+  return html;
+}
+
+/** La clave más importante de la serie, para tenerla a la vista. */
+function mainCue(serie, bloque) {
+  const coach = coachExplanation(serie);
+  if (coach?.claves.length) return coach.claves[0];
+  const d = drillsForSerie(serie, bloque)[0];
+  return d?.claves?.[0] || '';
+}
+
+function serieHtml(serie, zones, { timed = false, bloque = null } = {}) {
   const pace = seriesPace(serie, zones);
   const target = repTarget(serie, pace);
   const zid = (String(serie.zona).match(/Z[1-5]/) || [])[0];
@@ -100,6 +138,14 @@ function serieHtml(serie, zones, { timed = false } = {}) {
     ${serie.descripcion ? `<div class="desc">${esc(serie.descripcion)}</div>` : ''}
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
     ${timed ? '<div class="muted small" style="margin-top:8px">⏱ Apunta el tiempo de cada repetición</div>' : ''}
+    ${(() => {
+      const how = howtoHtml(serie, bloque);
+      if (!how) return '';
+      const names = [coachExplanation(serie) ? 'Indicaciones del coach' : null, ...drillsForSerie(serie, bloque).map((d) => d.nombre)].filter(Boolean);
+      const cue = mainCue(serie, bloque);
+      return `${cue ? `<div class="cue">💡 ${esc(cue)}</div>` : ''}
+      <details class="howto"><summary>📖 Cómo se hace <span class="muted small">· ${esc(names.join(' · '))}</span></summary>${how}</details>`;
+    })()}
   </div>`;
 }
 
@@ -218,11 +264,13 @@ function viewSesion(id) {
     <a class="btn primary" href="#/piscina/${s.id}">Modo piscina</a>
     <a class="btn" href="#/registrar/${s.id}">${isDone(s) ? 'Editar registro' : 'Registrar'}</a>
   </div>
+  <p class="muted small" style="margin:10px 2px 0">Toca «📖 Cómo se hace» en cada serie para ver la explicación paso a paso. ¿Dudas con los términos? <a href="#/guia">Cómo leer una sesión</a></p>
   ${s.notas_coach ? `<div class="card"><div class="muted small">Notas del coach</div>${esc(s.notas_coach)}</div>` : ''}
   ${s.bloques
     .map(
       (b, bi) => `<div class="block"><div class="block-title">${bi + 1}. ${esc(b.nombre)} · ${b.series.reduce((a, x) => a + x.reps * x.distancia_m, 0)} m</div>
-      ${b.series.map((x, si) => serieHtml(x, zones, { timed: timedKeys.has(`${bi}.${si}`) })).join('')}</div>`
+      ${b.objetivo ? `<div class="block-goal">🎯 ${esc(b.objetivo)}</div>` : ''}
+      ${b.series.map((x, si) => serieHtml(x, zones, { timed: timedKeys.has(`${bi}.${si}`), bloque: b })).join('')}</div>`
     )
     .join('')}
   ${s.apple_watch.length ? `<details class="card"><summary>Versión para Apple Watch</summary><ol class="watch-steps">${s.apple_watch.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
@@ -305,9 +353,19 @@ function viewPiscina(id) {
       <div class="pool-reps">${x.reps > 1 ? `${x.reps}×${x.distancia_m}` : `${x.distancia_m}`}<small> m</small></div>
       ${x.descripcion ? `<div class="pool-desc">${esc(x.descripcion)}</div>` : ''}
       <div class="pool-facts">${facts.map(([k, v]) => `<div class="pool-fact"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>
+      ${mainCue(x, b) ? `<div class="pool-cue">💡 ${esc(mainCue(x, b))}</div>` : ''}
       ${timedKeys.has(`${bi}.${si}`) ? '<div class="pool-next">⏱ Mira el reloj al terminar cada repetición</div>' : ''}
+      ${howtoHtml(x, b) ? '<button class="btn block pool-how" data-action="pool-how">📖 Cómo se hace</button>' : ''}
       <div id="pool-timer" class="pool-timer" style="display:none"></div>
       ${nextStep ? `<div class="pool-next">Después: ${esc(nextStep.b.nombre)} · ${nextStep.x.reps > 1 ? `${nextStep.x.reps}×${nextStep.x.distancia_m}` : nextStep.x.distancia_m} m</div>` : '<div class="pool-next">Última serie 💪</div>'}
+    </div>
+    <div class="pool-overlay" id="pool-overlay" hidden>
+      <div class="pool-overlay-inner">
+        <div class="pool-block">${esc(b.nombre)} · ${x.reps > 1 ? `${x.reps}×${x.distancia_m}` : x.distancia_m} m</div>
+        ${x.descripcion ? `<div class="pool-desc" style="margin:8px 0 4px">${esc(x.descripcion)}</div>` : ''}
+        ${howtoHtml(x, b, { big: true })}
+      </div>
+      <button class="btn primary block pool-close" data-action="pool-how-close">Volver a la serie</button>
     </div>
     <div class="pool-nav">
       <button class="btn" data-action="pool-prev" aria-label="Serie anterior" ${i === 0 ? 'disabled' : ''}>‹</button>
@@ -540,6 +598,7 @@ function viewSesiones(tab = 'proximas') {
     <a class="btn primary" href="#/importar">Pegar sesión del coach</a>
     <a class="btn" href="#/nueva">Nueva / Stamina</a>
     <a class="btn" href="#/plantillas">Plantillas (${S().templates.length})</a>
+    <a class="btn" href="#/guia">📖 Guía de ejercicios</a>
   </div>
   <div class="tabs" style="margin-top:16px">
     <a href="#/sesiones/proximas" class="${tab !== 'hechas' ? 'on' : ''}">Pendientes</a>
@@ -691,6 +750,45 @@ function viewEditar(id) {
   <div class="btn-row"><button class="btn primary" data-action="edit-save" data-id="${s.id}">Guardar cambios</button></div>`;
 }
 
+// ---------- Guía ----------
+
+function viewGuia() {
+  const css = latestCss(S());
+  const zones = css ? computeZones(css.css) : null;
+  app.innerHTML = `
+  <div class="page-head"><a class="back" href="#/sesiones" aria-label="Volver">‹</a><h1>Guía</h1></div>
+  <p class="muted">Todo lo necesario para entender una sesión y hacer cada ejercicio. Dentro de cada sesión, «📖 Cómo se hace» te muestra el ejercicio que toca.</p>
+
+  <h2>Cómo leer una sesión</h2>
+  <div class="card tight"><table>${GLOSARIO.map(([k, v]) => `<tr><td style="width:34%"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+
+  <h2>Esfuerzo percibido (RPE)</h2>
+  <div class="muted small">Cómo de duro lo sientes, del 1 al 10. Lo indica cada serie y lo apuntas al registrar.</div>
+  <div class="card tight"><table>${RPE_ESCALA.map(([n, t, d]) => `<tr><td class="num" style="width:14%"><b>${n}</b></td><td><b>${esc(t)}</b><div class="muted small">${esc(d)}</div></td></tr>`).join('')}</table></div>
+
+  <h2>Zonas: qué se siente</h2>
+  <div class="card tight"><table>${(zones || []).map((z) => `<tr><td style="width:14%"><span class="dot" style="background:${ZONE_COLORS[z.id]};margin-right:6px"></span><b>${z.id}</b></td><td><b class="num">${esc(z.label)}</b> <span class="muted small">/100 m</span><div class="small">${esc(ZONA_SENSACION[z.id])}</div></td></tr>`).join('')}</table></div>
+
+  <h2>Ejercicios</h2>
+  ${EJERCICIOS.map((d) => `<a class="card tight row between" style="text-decoration:none;color:inherit" href="#/guia/${d.id}"><div class="grow"><b>${esc(d.nombre)}</b><div class="muted small">${esc(d.para_que.split('. ')[0])}.</div></div><span class="muted">›</span></a>`).join('')}`;
+}
+
+function viewEjercicio(id) {
+  const d = byId(id);
+  if (!d) return notFound();
+  const list = (items) => `<ol class="steps">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  app.innerHTML = `
+  <div class="page-head"><a class="back" href="#/guia" aria-label="Volver">‹</a><h1>${esc(d.nombre)}</h1></div>
+  <div class="card drill-page">
+    <div class="h-label">Para qué sirve</div><p>${esc(d.para_que)}</p>
+    <div class="h-label">Cómo se hace, paso a paso</div>${list(d.como_se_hace)}
+    <div class="h-label">Claves</div><div class="chips">${d.claves.map((c) => `<span class="chip key">${esc(c)}</span>`).join('')}</div>
+    ${d.errores.length ? `<div class="h-label">Errores típicos y cómo corregirlos</div><ul class="errs">${d.errores.map(([e, c]) => `<li><b>${esc(e)}</b><br><span>→ ${esc(c)}</span></li>`).join('')}</ul>` : ''}
+    ${d.extra ? `<p class="muted">${esc(d.extra)}</p>` : ''}
+    ${d.seguridad ? `<div class="notice">⚠️ ${esc(d.seguridad)}</div>` : ''}
+  </div>`;
+}
+
 // ---------- Progreso ----------
 
 function viewProgreso() {
@@ -840,7 +938,18 @@ function hombroList(done) {
 
 // ---------- Ajustes ----------
 
-const COACH_PROMPT = `Cuando me des una sesión de natación, añade al final un bloque JSON con este formato exacto para importarla en mi app de seguimiento:
+const IDS_EJERCICIOS = EJERCICIOS.map((e) => e.id).join(', ');
+const COACH_PROMPT = `Cuando me des una sesión de natación, añade al final un bloque JSON con este formato exacto para importarla en mi app de seguimiento.
+
+MUY IMPORTANTE: no sé técnica de natación. Explica cada serie como si fuera la primera vez que la hago, con todo el detalle posible:
+- En cada bloque, "objetivo": para qué sirve ese bloque en esta sesión.
+- En cada serie, "explicacion" con:
+  - "objetivo": para qué sirve el ejercicio.
+  - "como_se_hace": pasos numerados y concretos (posición del cuerpo, cabeza y mirada, brazos, piernas, respiración, qué hacer al llegar a la pared, cómo controlar el ritmo o el tiempo).
+  - "claves": 2-3 sensaciones o consignas cortas para recordar en el agua.
+  - "errores": errores típicos, cada uno con su corrección.
+- Si el ejercicio está en la guía de mi app, pon además su id en "ejercicio" (puede ser una lista). Ids disponibles: ${IDS_EJERCICIOS}. Aun así, añade en "explicacion" lo específico de esta sesión.
+- En "notas_coach", el objetivo general de la sesión y qué es lo más importante hoy.
 
 \`\`\`json
 {
@@ -853,10 +962,33 @@ const COACH_PROMPT = `Cuando me des una sesión de natación, añade al final un
   "duracion_estimada_min": 50,
   "piscina_m": 25,
   "material": ["aletas", "snorkel", "pull-tabla", "palas"],
-  "notas_coach": "Opcional: objetivo de la sesión",
+  "notas_coach": "Objetivo de la sesión y qué es lo más importante hoy",
   "bloques": [
     {
+      "nombre": "Técnica",
+      "objetivo": "Para qué sirve este bloque",
+      "series": [
+        {
+          "reps": 2,
+          "distancia_m": 50,
+          "descripcion": "Patada lateral 25 dcha + 25 izda",
+          "descanso_s": 15,
+          "material": ["aletas"],
+          "zona": "Z1",
+          "rpe": "3-4",
+          "ejercicio": "patada-lateral",
+          "explicacion": {
+            "objetivo": "Aprender la posición de lado del crol",
+            "como_se_hace": ["Paso 1…", "Paso 2…", "Paso 3…"],
+            "claves": ["Oreja dentro del agua", "Patada pequeña"],
+            "errores": [["Se hunde la cadera", "Apoya el pecho en el agua"]]
+          }
+        }
+      ]
+    },
+    {
       "nombre": "Principal",
+      "objetivo": "Resistencia a ritmo constante",
       "series": [
         {
           "reps": 4,
@@ -867,7 +999,9 @@ const COACH_PROMPT = `Cuando me des una sesión de natación, añade al final un
           "zona": "Z2",
           "ritmo_objetivo_100m": ["2:18", "2:22"],
           "rpe": "5-6",
-          "registrar_tiempos": true
+          "registrar_tiempos": true,
+          "ejercicio": "serie-aerobica",
+          "explicacion": { "objetivo": "…", "como_se_hace": ["…"], "claves": ["…"], "errores": [["…", "…"]] }
         }
       ]
     }
@@ -996,6 +1130,12 @@ const actions = {
   'pool-next': () => poolMove(1),
   'pool-prev': () => poolMove(-1),
   'pool-rest': (el) => poolRest(Number(el.dataset.s)),
+  'pool-how': () => {
+    const o = document.getElementById('pool-overlay');
+    o.hidden = false;
+    o.querySelector('.pool-overlay-inner').scrollTop = 0;
+  },
+  'pool-how-close': () => (document.getElementById('pool-overlay').hidden = true),
   'copy-summary': async (el) => {
     await copyText(resultSummary(findSession(el.dataset.id)));
     toast('Resumen copiado: pégaselo al coach');
@@ -1148,7 +1288,7 @@ document.addEventListener('keydown', (e) => {
 function render() {
   const [, route = 'hoy', arg] = (location.hash || '#/hoy').split('/');
   if (route !== 'piscina') releasePool();
-  const tab = { sesion: 'sesiones', registrar: 'sesiones', importar: 'sesiones', nueva: 'sesiones', plantillas: 'sesiones', editar: 'sesiones' }[route] || route;
+  const tab = { guia: 'sesiones', sesion: 'sesiones', registrar: 'sesiones', importar: 'sesiones', nueva: 'sesiones', plantillas: 'sesiones', editar: 'sesiones' }[route] || route;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   const views = {
     hoy: viewHoy,
@@ -1161,6 +1301,7 @@ function render() {
     nueva: viewNueva,
     plantillas: viewPlantillas,
     editar: () => viewEditar(arg),
+    guia: () => (arg ? viewEjercicio(arg) : viewGuia()),
     progreso: viewProgreso,
     ajustes: viewAjustes,
   };

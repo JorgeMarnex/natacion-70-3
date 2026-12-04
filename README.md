@@ -13,6 +13,7 @@ HTML + CSS + JavaScript sin dependencias ni paso de compilación. Funciona offli
 | **Calendario** | Todas las semanas hasta la carrera, con ciclo 2 carga + 1 descarga editable (cada cambio desplaza el ciclo), fin del plan base, tests CSS y sesiones |
 | **Sesiones** | Pegar el JSON del coach, crear sesiones de Stamina u otras, plantillas reutilizables, historial |
 | **Progreso** | Ritmo medio en la serie principal (con la banda Z2), brazadas por largo, metros por semana, evolución del CSS, serie larga planificada frente a la real y registro de molestias |
+| **Guía** | Cómo leer una sesión, escala RPE, qué se siente en cada zona y 24 ejercicios explicados paso a paso (para qué sirven, cómo se hacen, claves y errores típicos). Cada serie enlaza automáticamente con su ejercicio desde «📖 Cómo se hace», también en el modo piscina |
 | **Ajustes** | Tests CSS (las zonas se recalculan solas), fechas del plan, formato para el coach, copia de seguridad |
 
 Formato de sesión para pedirle al coach: [FORMATO_SESION.md](FORMATO_SESION.md).
@@ -47,6 +48,7 @@ js/app.js             Router y vistas
 js/plan.js            CSS y zonas, semanas, progresión de la serie larga, métricas
 js/store.js           Persistencia, datos iniciales, importación/normalización
 js/charts.js          Gráficos SVG
+js/drills.js          Guía de ejercicios y detección del ejercicio de cada serie
 js/util.js            Fechas, tiempos, utilidades
 sw.js                 Service worker (offline)
 manifest.webmanifest  Manifest de la PWA
