@@ -113,6 +113,35 @@ final class Store {
         return s
     }
 
+    // MARK: Plantillas
+
+    var plantillas: [Sesion] { estado.templates }
+
+    /// Guarda una copia sin fecha ni registro para reutilizarla (como en la web).
+    func guardarComoPlantilla(_ s: Sesion) {
+        var t = s
+        t.id = Plan.uid()
+        t.fecha = nil
+        t.resultado = Resultado()
+        estado.templates.append(t)
+        persistir()
+    }
+
+    @discardableResult
+    func usarPlantilla(_ id: String, fecha: String) -> Sesion? {
+        guard var s = estado.templates.first(where: { $0.id == id }) else { return nil }
+        s.id = Plan.uid()
+        s.fecha = fecha
+        s.resultado = Resultado()
+        guardar(s)
+        return s
+    }
+
+    func borrarPlantilla(_ id: String) {
+        estado.templates.removeAll { $0.id == id }
+        persistir()
+    }
+
     // MARK: Reloj
 
     /// Estado en el reloj. Sin programar, el id del plan se deriva del de la sesión (siempre el mismo),

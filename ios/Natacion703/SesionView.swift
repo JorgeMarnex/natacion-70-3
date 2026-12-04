@@ -11,6 +11,8 @@ struct SesionView: View {
     @State private var confirmarBorrado = false
     @State private var otraFecha = Date.now
     @State private var mensaje: String?
+    @State private var editando = false
+    @State private var registrando = false
 
     var body: some View {
         if let s = store.sesion(id) {
@@ -38,12 +40,17 @@ struct SesionView: View {
                         router.piscina = s.id
                     } label: {
                         Label("Modo piscina", systemImage: "figure.pool.swim")
-                            .font(.headline).lineLimit(1).frame(maxWidth: .infinity).padding(.vertical, 6)
+                            .font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity).padding(.vertical, 6)
                     }
                     .buttonStyle(.borderedProminent)
-                    NavigationLink(value: Ruta.registrar(s.id)) {
+                    // Botón (no NavigationLink): dentro de una fila de List el enlace ocupa toda la fila.
+                    Button {
+                        registrando = true
+                    } label: {
                         Text(s.hecha ? "Editar registro" : "Registrar")
-                            .font(.headline).lineLimit(1).frame(maxWidth: .infinity).padding(.vertical, 6)
+                            .font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity).padding(.vertical, 6)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -86,6 +93,11 @@ struct SesionView: View {
             SeccionReloj(sesion: s)
 
             Section("Más acciones") {
+                Button("Editar sesión") { editando = true }
+                Button("Guardar como plantilla") {
+                    store.guardarComoPlantilla(s)
+                    mensaje = "Guardada en Sesiones → + → Plantillas"
+                }
                 DatePicker("Otra fecha", selection: $otraFecha, displayedComponents: .date)
                 Button("Mover a esa fecha") {
                     store.mover(s.id, a: Plan.texto(fecha: otraFecha))
@@ -98,7 +110,7 @@ struct SesionView: View {
                 }
                 Button("Copiar JSON") {
                     let enc = JSONEncoder()
-                    enc.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
+                    enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
                     UIPasteboard.general.string = (try? enc.encode(s)).flatMap { String(data: $0, encoding: .utf8) }
                     mensaje = "JSON copiado"
                 }
@@ -107,6 +119,11 @@ struct SesionView: View {
         }
         .navigationTitle("Sesión")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button("Editar") { editando = true } }
+        }
+        .sheet(isPresented: $editando) { EditarSesionView(sesion: s) }
+        .navigationDestination(isPresented: $registrando) { RegistrarView(id: s.id) }
         .onAppear { otraFecha = s.fechaDate ?? .now }
         .confirmationDialog("¿Borrar «\(s.titulo)»?", isPresented: $confirmarBorrado, titleVisibility: .visible) {
             Button("Borrar", role: .destructive) {

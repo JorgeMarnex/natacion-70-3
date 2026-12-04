@@ -60,13 +60,13 @@ Z1 ≥ +20 · Z2 +10 a +17 · Z3 +4 a +9 · Z4 −3 a +2 · Z5 ≤ −8. Se edit
 
 ## App de iOS (nativa)
 
-En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit). Empezó como puente para mandar las sesiones al Apple Watch y está pasando a ser la app completa, para dejar de depender de la web. Se hace por fases; mientras tanto la web sigue funcionando igual.
+En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit). Empezó como puente para mandar las sesiones al Apple Watch y ya hace todo lo que hace la web, así que puedes usar solo la app. La web sigue funcionando y las copias de seguridad sirven en las dos.
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Hoy (cuenta atrás, semana 2+1, serie larga prevista, zonas), Sesiones (pegar del coach, lista, detalle con «Cómo se hace»), modo piscina, Apple Watch, Guía de ejercicios, Ajustes (tests CSS, fechas, importar copia de la web, exportar) | Hecha |
 | 2 | Registrar (tiempos, brazadas, RPE, hombro…), rellenarlo con el entreno del reloj desde Salud, Progreso (gráficos), Calendario con el ciclo editable, resumen para el coach | Hecha |
-| 3 | Crear y editar sesiones, plantillas y Stamina, formato para el coach | Pendiente |
+| 3 | Crear sesiones (Stamina u otras, una línea por serie), editar sesiones (datos, bloques, series o como JSON), plantillas, formato para el coach | Hecha |
 
 **Pasar los datos de la web a la app:** en la web, Ajustes → Exportar todo, guarda el fichero en Archivos; en la app, Ajustes → Importar copia de seguridad. La copia de la app (Exportar todo) tiene el mismo formato y se puede abrir en la web.
 
@@ -86,6 +86,13 @@ Con la cuenta de pago la app firmada dura un año; para tenerla siempre al día 
 1. En la web app (en el iPhone), abre la sesión y pulsa **⌚ Enviar al reloj**. Se abre la app con la sesión. Si no se abre, la sesión queda copiada: abre la app y pulsa Pegar. También vale pegar directamente el JSON que manda el coach.
 2. Elige día y hora y pulsa **Programar en el Apple Watch**. O pulsa **Guardar en mis entrenos del reloj** para tenerla en los entrenos personalizados y usarla cuando quieras.
 3. En la piscina: en el reloj abre **Entreno**. Verás la sesión programada arriba. Tócala para empezar. Las series se pasan solas al completar la distancia y el descanso se cuenta solo.
+
+### Crear y editar sesiones
+
+- **Del coach:** copia su respuesta (con el bloque JSON) y en Sesiones pulsa **Pegar**. El texto que tienes que darle al coach para que use ese formato está en Ajustes → **Formato para el coach** → Copiar instrucciones.
+- **De Stamina u otras:** Sesiones → **+** → Nueva sesión o Stamina. Elige la sesión de Stamina de la lista y escribe el contenido con una línea por serie (`4x50 técnica catch-up 15"`, `8x100 Z2 20"`).
+- **Editar:** en el detalle, **Editar**. Cambias los datos, el material, las notas, los bloques y cada serie (repeticiones, distancia, descanso, zona, ritmo, si se apuntan los tiempos, material y ejercicio de la guía). Para cambios grandes, **Editar como JSON**. El registro de la sesión no se toca.
+- **Plantillas:** en el detalle, Más acciones → **Guardar como plantilla**. Para usarla, Sesiones → **+** → Plantillas, tócala y elige el día.
 
 ### Registrar con el Apple Watch
 
@@ -121,7 +128,8 @@ ios/Natacion703/Store.swift             Datos de la app (estado.json), importar 
 ios/Natacion703/WorkoutBuilder.swift    Sesión → CustomWorkout de WorkoutKit
 ios/Natacion703/WatchService.swift      Permiso y programación con WorkoutScheduler
 ios/Natacion703/Salud.swift             Lee de Salud los nados del reloj y empareja largos con repeticiones
-ios/Natacion703/*View.swift             Pantallas (Hoy, Calendario, Sesiones, Sesión, Registrar, Piscina, Progreso, Guía, Ajustes)
+ios/Natacion703/Coach.swift             Instrucciones para el coach (mismo texto que la web)
+ios/Natacion703/*View.swift             Pantallas (Hoy, Calendario, Sesiones, Sesión, Nueva, Editar, Plantillas, Registrar, Piscina, Progreso, Guía, Ajustes)
 ios/Natacion703/Datos/                  guia.json e inicial.json, generados desde la web
 ios/scripts/generar-datos.mjs           Regenera Datos/ si cambia la guía en la web
 ios/Config/                             Bundle id, versión, Info.plist (esquema natacion703), permisos (HealthKit)

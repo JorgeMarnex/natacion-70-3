@@ -71,11 +71,30 @@ struct AjustesView: View {
             }
 
             Section {
+                Button {
+                    UIPasteboard.general.string = Coach.instrucciones
+                    mensaje = "Instrucciones copiadas: pégaselas al coach"
+                } label: {
+                    Label("Copiar instrucciones", systemImage: "doc.on.doc")
+                }
+                DisclosureGroup("Ver texto") {
+                    Text(Coach.instrucciones)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+            } header: {
+                Text("Formato para el coach")
+            } footer: {
+                Text("Copia este texto y pégaselo al coach (Claude) para que te dé cada sesión en el formato que importa la app, con la explicación de cada ejercicio.")
+            }
+
+            Section {
                 Button("Importar copia de seguridad…") { importando = true }
                 ShareLink(item: CopiaJSON(data: store.exportar()), preview: SharePreview("Copia de Natación 70.3")) {
                     Text("Exportar todo (JSON)")
                 }
                 LabeledContent("Sesiones", value: "\(store.estado.sessions.count)")
+                LabeledContent("Plantillas", value: "\(store.plantillas.count)")
                 LabeledContent("Versión", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")
             } header: {
                 Text("Datos")

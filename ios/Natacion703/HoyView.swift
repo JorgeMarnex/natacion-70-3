@@ -169,15 +169,15 @@ struct TarjetaSesion: View {
                 Button {
                     router.piscina = sesion.id
                 } label: {
-                    Label("Piscina", systemImage: "figure.pool.swim").labelStyle(.titleOnly).lineLimit(1).frame(maxWidth: .infinity)
+                    Label("Piscina", systemImage: "figure.pool.swim").labelStyle(.titleOnly).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 NavigationLink(value: Ruta.sesion(sesion.id)) {
-                    Text("Detalle").lineLimit(1).frame(maxWidth: .infinity)
+                    Text("Detalle").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 NavigationLink(value: Ruta.registrar(sesion.id)) {
-                    Text(sesion.hecha ? "Editar" : "Registrar").lineLimit(1).frame(maxWidth: .infinity)
+                    Text(sesion.hecha ? "Editar" : "Registrar").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             }

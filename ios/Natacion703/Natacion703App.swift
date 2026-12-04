@@ -100,6 +100,7 @@ extension View {
             case .registrar(let id): RegistrarView(id: id)
             case .ejercicio(let id): EjercicioView(id: id)
             case .guia: GuiaView()
+            case .plantillas: PlantillasView()
             }
         }
     }

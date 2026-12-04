@@ -263,5 +263,6 @@ enum Ruta: Hashable {
     case sesion(String)
     case registrar(String)
     case ejercicio(String)
+    case plantillas
     case guia
 }

@@ -6,6 +6,7 @@ struct SesionesView: View {
     @Environment(Router.self) private var router
     @State private var filtro = 0
     @State private var error: String?
+    @State private var nueva = false
 
     var body: some View {
         let hoy = Plan.hoy()
@@ -26,7 +27,7 @@ struct SesionesView: View {
             }
             Section {
                 if lista.isEmpty {
-                    Text(filtro == 0 ? "No hay sesiones pendientes. Copia la próxima sesión del coach (el JSON) y pulsa Pegar." : "Aún no has registrado ninguna sesión.")
+                    Text(filtro == 0 ? "No hay sesiones pendientes. Copia la próxima sesión del coach (el JSON) y pulsa Pegar, o crea una con +." : "Aún no has registrado ninguna sesión.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(lista) { s in
@@ -49,12 +50,23 @@ struct SesionesView: View {
                 NavigationLink(value: Ruta.guia) { Label("Guía de ejercicios", systemImage: "book") }
             }
             ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Nueva sesión o Stamina", systemImage: "square.and.pencil") { nueva = true }
+                    Button("Plantillas (\(store.plantillas.count))", systemImage: "square.on.square") {
+                        router.rutaSesiones.append(.plantillas)
+                    }
+                } label: {
+                    Label("Añadir", systemImage: "plus")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 PasteButton(payloadType: String.self) { textos in
                     Task { @MainActor in importar(textos.joined(separator: "\n")) }
                 }
                 .labelStyle(.iconOnly)
             }
         }
+        .sheet(isPresented: $nueva) { NuevaSesionView() }
         .alert("No se pudo importar", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(error ?? "") }
