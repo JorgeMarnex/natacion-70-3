@@ -329,6 +329,29 @@ enum Plan {
     }
 
     static let hombro = ["Nada", "Leve", "Moderada", "Fuerte"]
+
+    /// Texto para pegarle al coach con el resultado de la sesión (igual que en la web).
+    static func resumenParaCoach(_ s: Sesion, zonas: [Zona]?) -> String {
+        let r = s.resultado
+        var l = ["Sesión \(largo(s.fecha ?? hoy()).lowercased()) – \(s.titulo) (\(metros(s.distancia)) m)"]
+        for ref in seriesCronometradas(s) {
+            let b = s.bloques[ref.bloque], x = b.series[ref.serie]
+            let ts = (r.tiempos[ref.clave] ?? []).filter { !$0.isEmpty }
+            guard !ts.isEmpty else { continue }
+            let secs = ts.compactMap(segundos).filter { $0 > 0 }
+            var linea = "\(b.nombre) \(x.reps)x\(x.distanciaM): \(ts.joined(separator: ", "))"
+            if !secs.isEmpty, x.distanciaM > 0 { linea += " → media \(texto(secs.reduce(0, +) / Double(secs.count * x.distanciaM) * 100))/100" }
+            if let p = ritmo(x, zonas: zonas) { linea += " (objetivo \(p.etiqueta)/100)" }
+            l.append(linea)
+        }
+        if let b = r.brazadasPorLargo { l.append("Brazadas por largo: \(b.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(b)) : String(b))") }
+        if let rpe = r.rpeGlobal { l.append("RPE global: \(rpe)/10") }
+        l.append("Hombro: \(hombro[min(max(r.hombro, 0), 3)])\(r.molestias.isEmpty ? "" : " – \(r.molestias)")")
+        if !r.sensaciones.isEmpty { l.append("Sensaciones: \(r.sensaciones)") }
+        if !r.notas.isEmpty { l.append("Notas: \(r.notas)") }
+        if let d = r.distanciaRealM, d != s.distanciaTotalM { l.append("Distancia real: \(d) m (planificada \(s.distanciaTotalM) m)") }
+        return l.joined(separator: "\n")
+    }
 }
 
 extension String {

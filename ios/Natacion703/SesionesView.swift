@@ -45,6 +45,9 @@ struct SesionesView: View {
         }
         .navigationTitle("Sesiones")
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink(value: Ruta.guia) { Label("Guía de ejercicios", systemImage: "book") }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 PasteButton(payloadType: String.self) { textos in
                     Task { @MainActor in importar(textos.joined(separator: "\n")) }

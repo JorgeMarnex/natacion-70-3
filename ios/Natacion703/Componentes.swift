@@ -261,5 +261,7 @@ struct TablaZonas: View {
 /// Destinos de navegación de toda la app.
 enum Ruta: Hashable {
     case sesion(String)
+    case registrar(String)
     case ejercicio(String)
+    case guia
 }

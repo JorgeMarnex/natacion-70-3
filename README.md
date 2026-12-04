@@ -65,8 +65,8 @@ En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit). Empez
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Hoy (cuenta atrás, semana 2+1, serie larga prevista, zonas), Sesiones (pegar del coach, lista, detalle con «Cómo se hace»), modo piscina, Apple Watch, Guía de ejercicios, Ajustes (tests CSS, fechas, importar copia de la web, exportar) | Hecha |
-| 2 | Registrar (tiempos, brazadas, RPE, hombro…), rellenarlo con el entreno del reloj desde Salud, Progreso (gráficos), Calendario | Pendiente |
-| 3 | Crear y editar sesiones, plantillas y Stamina, resumen para el coach, formato para el coach | Pendiente |
+| 2 | Registrar (tiempos, brazadas, RPE, hombro…), rellenarlo con el entreno del reloj desde Salud, Progreso (gráficos), Calendario con el ciclo editable, resumen para el coach | Hecha |
+| 3 | Crear y editar sesiones, plantillas y Stamina, formato para el coach | Pendiente |
 
 **Pasar los datos de la web a la app:** en la web, Ajustes → Exportar todo, guarda el fichero en Archivos; en la app, Ajustes → Importar copia de seguridad. La copia de la app (Exportar todo) tiene el mismo formato y se puede abrir en la web.
 
@@ -77,7 +77,7 @@ En `ios/` está **Natación 70.3**, una app nativa (SwiftUI + WorkoutKit). Empez
 1. Copia `ios/Config/Local.xcconfig.example` como `ios/Config/Local.xcconfig` y pon tu Team ID (Xcode → Settings → Accounts). Este fichero no se sube a git.
 2. Abre `ios/Natacion703.xcodeproj` en Xcode.
 3. Conecta el iPhone (con el modo desarrollador activado: Ajustes → Privacidad y seguridad → Modo de desarrollador), elígelo arriba como destino y pulsa ▶︎.
-4. La primera vez que programes un entreno, iOS pide permiso: acéptalo.
+4. La primera vez que programes un entreno, iOS pide permiso: acéptalo. Igual la primera vez que pulses **Rellenar con el entreno del reloj** (permiso de lectura de Salud). La capacidad HealthKit va en `Config/Natacion703.entitlements`; con la firma automática Xcode la activa sola en el App ID.
 
 Con la cuenta de pago la app firmada dura un año; para tenerla siempre al día sin el cable, súbela a TestFlight (Product → Archive → Distribute App).
 
@@ -86,6 +86,16 @@ Con la cuenta de pago la app firmada dura un año; para tenerla siempre al día 
 1. En la web app (en el iPhone), abre la sesión y pulsa **⌚ Enviar al reloj**. Se abre la app con la sesión. Si no se abre, la sesión queda copiada: abre la app y pulsa Pegar. También vale pegar directamente el JSON que manda el coach.
 2. Elige día y hora y pulsa **Programar en el Apple Watch**. O pulsa **Guardar en mis entrenos del reloj** para tenerla en los entrenos personalizados y usarla cuando quieras.
 3. En la piscina: en el reloj abre **Entreno**. Verás la sesión programada arriba. Tócala para empezar. Las series se pasan solas al completar la distancia y el descanso se cuenta solo.
+
+### Registrar con el Apple Watch
+
+Al terminar la sesión, en **Registrar** pulsa **Rellenar con el entreno del reloj**. La app busca en Salud el entreno de natación en piscina de ese día (si hay varios, te deja elegir) y rellena:
+
+- **Metros** nadados.
+- **Tiempo de cada repetición** de las series cronometradas. El reloj marca cada largo; la app junta los largos seguidos en esfuerzos (una pausa de más de 8 s separa uno de otro) y busca, en orden, las repeticiones de cada serie por su número de largos. Si no encuentra una serie, la deja vacía y lo avisa.
+- **Brazadas por largo** de media en la serie principal.
+
+Revisa los tiempos antes de guardar: si paraste a mitad de una repetición o el reloj juntó dos largos, corrígelo a mano (vale `710` o `7.10` para 7:10).
 
 ### Cómo se traduce la sesión
 
@@ -110,10 +120,11 @@ ios/Natacion703/Guia.swift              Guía de ejercicios y detección del eje
 ios/Natacion703/Store.swift             Datos de la app (estado.json), importar y exportar
 ios/Natacion703/WorkoutBuilder.swift    Sesión → CustomWorkout de WorkoutKit
 ios/Natacion703/WatchService.swift      Permiso y programación con WorkoutScheduler
-ios/Natacion703/*View.swift             Pantallas (Hoy, Sesiones, Sesión, Piscina, Guía, Ajustes)
+ios/Natacion703/Salud.swift             Lee de Salud los nados del reloj y empareja largos con repeticiones
+ios/Natacion703/*View.swift             Pantallas (Hoy, Calendario, Sesiones, Sesión, Registrar, Piscina, Progreso, Guía, Ajustes)
 ios/Natacion703/Datos/                  guia.json e inicial.json, generados desde la web
 ios/scripts/generar-datos.mjs           Regenera Datos/ si cambia la guía en la web
-ios/Config/                             Bundle id, versión, Info.plist (esquema natacion703)
+ios/Config/                             Bundle id, versión, Info.plist (esquema natacion703), permisos (HealthKit)
 ```
 
 El enlace de la web es `natacion703://importar?z=…`: el JSON de la sesión comprimido (deflate) en base64url. Si aun así supera el límite de longitud de URL de iOS, la web usa `?portapapeles=1` y la app lee la sesión del portapapeles.

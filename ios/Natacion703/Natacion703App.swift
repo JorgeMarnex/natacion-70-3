@@ -29,15 +29,17 @@ struct Natacion703App: App {
     }
 }
 
-enum Pestaña: Hashable { case hoy, sesiones, guia, ajustes }
+enum Pestaña: Hashable { case hoy, calendario, sesiones, progreso, ajustes }
 
 @MainActor
 @Observable
 final class Router {
     var pestaña: Pestaña = .hoy
     var rutaHoy: [Ruta] = []
+    var rutaCalendario: [Ruta] = []
     var rutaSesiones: [Ruta] = []
-    var rutaGuia: [Ruta] = []
+    var rutaProgreso: [Ruta] = []
+    var rutaAjustes: [Ruta] = []
     /// Sesión abierta en modo piscina (pantalla completa).
     var piscina: String?
     var aviso: String?
@@ -46,6 +48,13 @@ final class Router {
         self.aviso = aviso
         pestaña = .sesiones
         rutaSesiones = id.map { [.sesion($0)] } ?? []
+    }
+
+    /// Al acabar en el modo piscina: cierra la pantalla completa y abre el registro de la sesión.
+    func registrarAlSalirDePiscina(_ id: String) {
+        piscina = nil
+        pestaña = .sesiones
+        rutaSesiones = [.sesion(id), .registrar(id)]
     }
 }
 
@@ -59,14 +68,17 @@ struct RaizView: View {
             Tab("Hoy", systemImage: "sun.max", value: .hoy) {
                 NavigationStack(path: $router.rutaHoy) { HoyView().destinos() }
             }
+            Tab("Calendario", systemImage: "calendar", value: .calendario) {
+                NavigationStack(path: $router.rutaCalendario) { CalendarioView().destinos() }
+            }
             Tab("Sesiones", systemImage: "list.bullet", value: .sesiones) {
                 NavigationStack(path: $router.rutaSesiones) { SesionesView().destinos() }
             }
-            Tab("Guía", systemImage: "book", value: .guia) {
-                NavigationStack(path: $router.rutaGuia) { GuiaView().destinos() }
+            Tab("Progreso", systemImage: "chart.xyaxis.line", value: .progreso) {
+                NavigationStack(path: $router.rutaProgreso) { ProgresoView().destinos() }
             }
             Tab("Ajustes", systemImage: "gearshape", value: .ajustes) {
-                NavigationStack { AjustesView().destinos() }
+                NavigationStack(path: $router.rutaAjustes) { AjustesView().destinos() }
             }
         }
         .fullScreenCover(item: Binding(get: { router.piscina.map(IdSesion.init) }, set: { router.piscina = $0?.id })) { item in
@@ -85,7 +97,9 @@ extension View {
         navigationDestination(for: Ruta.self) { ruta in
             switch ruta {
             case .sesion(let id): SesionView(id: id)
+            case .registrar(let id): RegistrarView(id: id)
             case .ejercicio(let id): EjercicioView(id: id)
+            case .guia: GuiaView()
             }
         }
     }

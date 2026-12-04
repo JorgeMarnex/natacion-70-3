@@ -61,7 +61,7 @@ struct HoyView: View {
                 if !pendientes.isEmpty {
                     Titulo("Pendiente de registrar")
                     ForEach(pendientes) { s in
-                        NavigationLink(value: Ruta.sesion(s.id)) {
+                        NavigationLink(value: Ruta.registrar(s.id)) {
                             Tarjeta {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -169,11 +169,15 @@ struct TarjetaSesion: View {
                 Button {
                     router.piscina = sesion.id
                 } label: {
-                    Text("Modo piscina").lineLimit(1).frame(maxWidth: .infinity)
+                    Label("Piscina", systemImage: "figure.pool.swim").labelStyle(.titleOnly).lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 NavigationLink(value: Ruta.sesion(sesion.id)) {
-                    Text("Ver detalle").frame(maxWidth: .infinity)
+                    Text("Detalle").lineLimit(1).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                NavigationLink(value: Ruta.registrar(sesion.id)) {
+                    Text(sesion.hecha ? "Editar" : "Registrar").lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             }

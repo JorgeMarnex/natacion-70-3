@@ -33,16 +33,37 @@ struct SesionView: View {
                     if !s.material.isEmpty { ChipsMaterial(material: s.material).padding(.top, 2) }
                 }
                 .padding(.vertical, 4)
-                Button {
-                    router.piscina = s.id
-                } label: {
-                    Label("Modo piscina", systemImage: "figure.pool.swim")
-                        .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+                HStack(spacing: 10) {
+                    Button {
+                        router.piscina = s.id
+                    } label: {
+                        Label("Modo piscina", systemImage: "figure.pool.swim")
+                            .font(.headline).lineLimit(1).frame(maxWidth: .infinity).padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    NavigationLink(value: Ruta.registrar(s.id)) {
+                        Text(s.hecha ? "Editar registro" : "Registrar")
+                            .font(.headline).lineLimit(1).frame(maxWidth: .infinity).padding(.vertical, 6)
+                    }
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.borderedProminent)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             } footer: {
                 Text("Toca «Cómo se hace» en cada serie para ver la explicación paso a paso. Los términos están en Guía → Cómo leer una sesión.")
+            }
+
+            if s.hecha {
+                Section {
+                    Text(Plan.resumenParaCoach(s, zonas: zonas)).font(.callout)
+                    Button {
+                        UIPasteboard.general.string = Plan.resumenParaCoach(s, zonas: zonas)
+                        mensaje = "Resumen copiado: pégaselo al coach"
+                    } label: {
+                        Label("Copiar resumen para el coach", systemImage: "doc.on.doc")
+                    }
+                } header: {
+                    Label("Hecha", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                }
             }
 
             if !s.notasCoach.isEmpty {

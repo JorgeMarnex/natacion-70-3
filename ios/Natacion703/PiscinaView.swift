@@ -5,6 +5,7 @@ struct PiscinaView: View {
     let sesion: Sesion
 
     @Environment(Store.self) private var store
+    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     @State private var indice = 0
     @State private var restante: Int?
@@ -169,8 +170,9 @@ struct PiscinaView: View {
             }
 
             if i == total - 1 {
-                Button { dismiss() } label: {
-                    Text("Terminar").font(.title2.bold()).frame(maxWidth: .infinity, minHeight: 64)
+                Button { router.registrarAlSalirDePiscina(sesion.id) } label: {
+                    HStack { Text("Registrar"); Image(systemName: "chevron.right") }
+                        .font(.title2.bold()).frame(maxWidth: .infinity, minHeight: 64)
                 }
                 .buttonStyle(.borderedProminent)
             } else {
