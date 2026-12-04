@@ -85,12 +85,13 @@ Con la cuenta de pago la app firmada dura un año; para tenerla siempre al día 
 |---|---|
 | Bloque «Calentamiento» con una serie | Calentamiento por distancia |
 | Cada serie `reps × distancia` con `descanso_s` | Bloque de intervalos: trabajo por distancia + recuperación por tiempo, repetido `reps` veces |
-| Cambio de bloque | Pausa abierta: el reloj espera a que toques la pantalla para seguir (se desactiva en Ajustes) |
+| Serie con otro material (`material` de la serie) | Pausa antes de la serie con lo que hay que ponerse o quitarse: «Ponte aletas → Técnica», «Quítate aletas · ponte snorkel → Catch-up…». Sigue cuando tocas la pantalla |
+| Cambio de bloque | Pausa abierta: el reloj espera a que toques la pantalla para seguir |
 | Bloque «Vuelta a la calma» con una serie | Enfriamiento por distancia |
 
 El nombre de cada paso lleva el ritmo objetivo (`2:18-2:22/100 · 3x300 pull con palas`). WorkoutKit no permite alertas de ritmo en natación, así que el reloj no avisa si vas rápido o lento: el ritmo se lee en la pantalla del paso.
 
-**Pendiente de comprobar en el reloj:** las pausas abiertas entre bloques. Si el reloj rechaza el entreno, la app lo avisa: desactiva «Pausa abierta entre bloques» en Ajustes y vuelve a programarlo. El simulador de iOS no puede programar entrenos (no tiene reloj emparejado): solo se prueba en el iPhone.
+Las dos pausas se activan o desactivan por separado en los Ajustes de la app. El simulador de iOS no puede programar entrenos (no tiene reloj emparejado): solo se prueba en el iPhone.
 
 ### Estructura
 

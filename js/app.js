@@ -209,6 +209,7 @@ function watchPayload(s) {
       series: b.series.map((x) => {
         const o = { reps: x.reps, distancia_m: x.distancia_m, descripcion: x.descripcion };
         if (x.descanso_s) o.descanso_s = x.descanso_s;
+        if (x.material?.length) o.material = x.material;
         let ritmo = x.ritmo_objetivo_100m;
         if (!ritmo?.length && (x.registrar_tiempos || x.distancia_m >= 200)) {
           const p = seriesPace(x, zones);

@@ -7,6 +7,7 @@ struct SessionDetailView: View {
     @Environment(SessionStore.self) private var store
     @Environment(WatchService.self) private var watch
     @AppStorage(Ajustes.pausasKey) private var pausas = true
+    @AppStorage(Ajustes.pausaMaterialKey) private var pausaMaterial = true
     @AppStorage(Ajustes.horaKey) private var horaPorDefecto = Ajustes.horaPorDefecto
 
     @State private var fecha = Date.now
@@ -17,7 +18,7 @@ struct SessionDetailView: View {
 
     private var sesion: Sesion { store.sesion(id: guardada.id)?.sesion ?? guardada.sesion }
     private var actual: SesionGuardada { store.sesion(id: guardada.id) ?? guardada }
-    private var planReloj: PlanReloj { WorkoutBuilder.construir(sesion, pausasEntreBloques: pausas) }
+    private var planReloj: PlanReloj { WorkoutBuilder.construir(sesion, pausasEntreBloques: pausas, pausasMaterial: pausaMaterial) }
     private var programado: Bool { watch.estaProgramado(actual.planID) }
 
     var body: some View {
@@ -104,7 +105,7 @@ struct SessionDetailView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(plan.avisos, id: \.self) { Text($0) }
-                    Text("Las series se pasan solas al completar la distancia y el descanso se cuenta solo. \(pausas ? "En las pausas abiertas el reloj espera a que toques la pantalla para seguir." : "")")
+                    Text("Las series se pasan solas al completar la distancia y el descanso se cuenta solo. \(pausas || pausaMaterial ? "En las pausas (también en las de material) el reloj espera a que toques la pantalla para seguir." : "")")
                 }
             }
         }
@@ -150,6 +151,7 @@ struct SessionDetailView: View {
         case .calentamiento: "flame"
         case .serie: "figure.pool.swim"
         case .pausa: "hand.tap"
+        case .material: "arrow.triangle.2.circlepath"
         case .enfriamiento: "wind"
         }
     }
@@ -159,6 +161,7 @@ struct SessionDetailView: View {
         case .calentamiento: .orange
         case .serie: .accentColor
         case .pausa: .secondary
+        case .material: .yellow
         case .enfriamiento: .teal
         }
     }

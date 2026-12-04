@@ -2,6 +2,7 @@ import SwiftUI
 
 enum Ajustes {
     static let pausasKey = "pausasEntreBloques"
+    static let pausaMaterialKey = "pausaCambioMaterial"
     static let horaKey = "horaPorDefectoMin"
     static let horaPorDefecto = 7 * 60
     static let webApp = URL(string: "https://jorgemarnex.github.io/natacion-70-3/")!
@@ -12,6 +13,7 @@ struct SettingsView: View {
     @Environment(WatchService.self) private var watch
     @Environment(SessionStore.self) private var store
     @AppStorage(Ajustes.pausasKey) private var pausas = true
+    @AppStorage(Ajustes.pausaMaterialKey) private var pausaMaterial = true
     @AppStorage(Ajustes.horaKey) private var horaMin = Ajustes.horaPorDefecto
     @State private var confirmarBorrado = false
 
@@ -28,12 +30,13 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    Toggle("Pausa para cambiar de material", isOn: $pausaMaterial)
                     Toggle("Pausa abierta entre bloques", isOn: $pausas)
                     DatePicker("Hora por defecto", selection: hora, displayedComponents: .hourAndMinute)
                 } header: {
                     Text("Entrenos en el reloj")
                 } footer: {
-                    Text("Con la pausa abierta, al acabar cada bloque el reloj espera a que toques la pantalla: tiempo para cambiar de material o leer el siguiente bloque. Sin ella, pasa directo a la siguiente serie.")
+                    Text("Pausa de material: antes de cada serie que necesita otro material, el reloj se para y te dice qué ponerte o quitarte («Ponte aletas», «Quítate snorkel»). Sigue cuando toques la pantalla.\nPausa entre bloques: lo mismo al empezar cada bloque, aunque no cambie el material. Sin pausas, pasa directo a la siguiente serie.")
                 }
 
                 Section("Estado") {
